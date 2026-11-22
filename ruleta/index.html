@@ -39,6 +39,14 @@ small{display:block;margin:1rem 0;color:#5f493e}
 [hidden]{display:none!important}
 @media(prefers-reduced-motion:reduce){.firework-spark{animation-name:christmas-fade}}
 @keyframes christmas-fade{0%,100%{opacity:0}30%,65%{opacity:1}}
+#spin{position:relative;min-height:3.5rem;min-width:min(100%,16rem);padding:.9rem 2.7rem;border:2px solid #e5bf78;border-radius:999px;background:linear-gradient(180deg,#a52d49 0%,#801b37 54%,#5d1228 100%);color:#fff7e6;font:700 1.15rem Georgia,serif;letter-spacing:.02em;box-shadow:inset 0 0 0 3px #f2d5983b,inset 0 1px 2px #fff4,0 5px 0 #591226,0 8px 19px #64203945;text-shadow:0 1px 2px #471123;transition:transform .16s ease,box-shadow .16s ease}
+#spin::before,#spin::after{content:'✦';position:absolute;top:50%;transform:translateY(-50%);color:#f3ce81;font:1.15rem Georgia,serif}
+#spin::before{left:1.05rem}
+#spin::after{right:1.05rem}
+#spin:hover:not(:disabled){filter:brightness(1.1)}
+#spin:active:not(:disabled){transform:translateY(3px);box-shadow:inset 0 0 0 3px #f2d5983b,0 2px 0 #591226}
+#spin:disabled{opacity:.8}
+@media(prefers-reduced-motion:reduce){#spin{transition:none}}
 </style>
 </head>
 <body>
