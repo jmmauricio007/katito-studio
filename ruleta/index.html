@@ -27,7 +27,9 @@ img{width:100%;height:auto;border-radius:.8rem;display:block}
 .secondary{display:block;color:#74283e;margin:.9rem auto .2rem;font-weight:650}
 small{display:block;margin:1rem 0;color:#5f493e}
 :focus-visible{outline:3px solid #165e4f;outline-offset:4px}
-@media(prefers-reduced-motion:reduce){.wheel{transition:none}}
+.fireworks{position:absolute;inset:0;z-index:3;pointer-events:none}
+.firework-spark{position:absolute;line-height:1;font-size:clamp(.7rem,3vw,1.1rem);text-shadow:0 0 5px #fff9}
+@media(prefers-reduced-motion:reduce){.wheel{transition:none}.fireworks{display:none}}
 </style>
 </head>
 <body>
@@ -35,7 +37,7 @@ small{display:block;margin:1rem 0;color:#5f493e}
 <a class="brand" href="/">Katito<span>STUDIO</span></a>
 <h1>Ruleta navideña</h1>
 <p>Gira y gana un beneficio para tu próxima cita.</p>
-<div class="stage" aria-hidden="true"><div class="pointer"></div><div class="wheel" id="wheel"></div><div class="hub">✦</div></div>
+<div class="stage" aria-hidden="true"><div class="pointer"></div><div class="wheel" id="wheel"></div><div class="hub">✦</div><div class="fireworks" id="fireworks"></div></div>
 <button class="cta" id="spin" type="button">Girar la ruleta</button>
 <section id="result" hidden aria-labelledby="prize-title">
 <h2 id="prize-title" tabindex="-1"></h2>
@@ -66,21 +68,16 @@ const colors = ['#efd0d8','#fae4b7','#dce8d7','#f6d9c6','#f1d6e1','#e8e4ce','#e7
 // The $3, Vitamin C and scalp prizes share 84 of the 120 equally likely outcomes.
 const weights = [9, 9, 9, 28, 28, 28, 9];
 const totalWeight = weights.reduce((total, weight) => total + weight, 0);
-const degreesPerPoint = 360 / totalWeight;
-const startAngle = -weights[0] * degreesPerPoint / 2;
+const sliceAngle = 360 / prizes.length;
+const prizeAngles = prizes.map((_, index) => index * sliceAngle);
 let cumulativeWeight = 0;
-const sectors = weights.map(weight => {
-  const start = cumulativeWeight * degreesPerPoint;
-  cumulativeWeight += weight;
-  const end = cumulativeWeight * degreesPerPoint;
-  return { start, end, center: startAngle + (start + end) / 2, upperBound: cumulativeWeight };
-});
-wheel.style.background = 'conic-gradient(from ' + startAngle + 'deg,' +
-  sectors.map(({ start, end }, index) => colors[index] + ' ' + start + 'deg ' + end + 'deg').join(',') + ')';
+const ticketLimits = weights.map(weight => (cumulativeWeight += weight));
+wheel.style.background = 'conic-gradient(from ' + (-sliceAngle / 2) + 'deg,' +
+  colors.map((color, index) => color + ' ' + (index * sliceAngle) + 'deg ' + ((index + 1) * sliceAngle) + 'deg').join(',') + ')';
 prizes.forEach((prize, index) => {
   const label = document.createElement('span');
   label.textContent = prize[2];
-  label.style.transform = 'rotate(' + sectors[index].center + 'deg)';
+  label.style.transform = 'rotate(' + prizeAngles[index] + 'deg)';
   wheel.append(label);
 });
 const storageKey = 'katito-navidad-2026-v1';
@@ -95,7 +92,7 @@ function showPrize(entry, focus) {
   document.querySelector('#claim').href = 'https://wa.me/50370138750?text=' + encodeURIComponent(message);
   spin.hidden = true;
   result.hidden = false;
-  if (focus) heading.focus();
+  if (focus) heading.focus({ preventScroll: true });
 }
 function readEntry() {
   try {
@@ -103,10 +100,36 @@ function readEntry() {
     if (entry && Number.isInteger(entry.index) && prizes[entry.index] && /^KAT-[0-9A-F]{10}$/.test(entry.code)) return entry;
   } catch {}
 }
+function celebrateWin() {
+  const fireworks = document.querySelector('#fireworks');
+  const bursts = [[22, 27], [77, 28], [50, 65]];
+  const palette = ['#bd2441', '#167751', '#bd801d', '#fff8e5'];
+  const distance = fireworks.clientWidth * 0.22;
+  bursts.forEach(([x, y], burstIndex) => {
+    for (let i = 0; i < 14; i++) {
+      const angle = i * 2 * Math.PI / 14;
+      const spark = document.createElement('span');
+      spark.className = 'firework-spark';
+      spark.textContent = i % 5 === 0 ? '❄' : i % 2 === 0 ? '✦' : '●';
+      spark.style.left = x + '%';
+      spark.style.top = y + '%';
+      spark.style.color = palette[(i + burstIndex) % palette.length];
+      fireworks.append(spark);
+      const dx = Math.cos(angle) * distance;
+      const dy = Math.sin(angle) * distance;
+      const animation = spark.animate([
+        { transform: 'translate(-50%, -50%) scale(.2)', opacity: 0 },
+        { opacity: 1, offset: .12 },
+        { transform: 'translate(calc(-50% + ' + dx + 'px), calc(-50% + ' + (dy + 12) + 'px)) scale(.45)', opacity: 0 }
+      ], { duration: 950, delay: burstIndex * 220, easing: 'ease-out', fill: 'both' });
+      animation.finished.then(() => spark.remove(), () => spark.remove());
+    }
+  });
+}
 const previous = readEntry();
 if (previous) {
   wheel.style.transition = 'none';
-  wheel.style.transform = 'rotate(' + (-sectors[previous.index].center) + 'deg)';
+  wheel.style.transform = 'rotate(' + (-prizeAngles[previous.index]) + 'deg)';
   showPrize(previous, false);
 }
 spin.addEventListener('click', () => {
@@ -117,13 +140,16 @@ spin.addEventListener('click', () => {
   while (values[0] >= cutoff) crypto.getRandomValues(values);
   const ticket = values[0] % totalWeight;
   const entry = {
-    index: sectors.findIndex(sector => ticket < sector.upperBound),
+    index: ticketLimits.findIndex(limit => ticket < limit),
     code: 'KAT-' + Array.from(values.slice(1), value => value.toString(16).padStart(2, '0')).join('').toUpperCase()
   };
   try { localStorage.setItem(storageKey, JSON.stringify(entry)); } catch {}
-  wheel.style.transform = 'rotate(' + (1800 - sectors[entry.index].center) + 'deg)';
-  const wait = matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 3450;
-  setTimeout(() => showPrize(entry, true), wait);
+  wheel.style.transform = 'rotate(' + (1800 - prizeAngles[entry.index]) + 'deg)';
+  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  setTimeout(() => {
+    showPrize(entry, true);
+    if (!reducedMotion) celebrateWin();
+  }, reducedMotion ? 0 : 3450);
 });
 </script>
 </body>
