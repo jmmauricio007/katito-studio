@@ -63,13 +63,24 @@ const wheel = document.querySelector('#wheel');
 const spin = document.querySelector('#spin');
 const result = document.querySelector('#result');
 const colors = ['#efd0d8','#fae4b7','#dce8d7','#f6d9c6','#f1d6e1','#e8e4ce','#e7cbbb'];
-const step = 360 / prizes.length;
-wheel.style.background = 'conic-gradient(from ' + (-step / 2) + 'deg,' +
-  colors.map((color, index) => color + ' ' + (index * step) + 'deg ' + ((index + 1) * step) + 'deg').join(',') + ')';
+// The $3, Vitamin C and scalp prizes share 84 of the 120 equally likely outcomes.
+const weights = [9, 9, 9, 28, 28, 28, 9];
+const totalWeight = weights.reduce((total, weight) => total + weight, 0);
+const degreesPerPoint = 360 / totalWeight;
+const startAngle = -weights[0] * degreesPerPoint / 2;
+let cumulativeWeight = 0;
+const sectors = weights.map(weight => {
+  const start = cumulativeWeight * degreesPerPoint;
+  cumulativeWeight += weight;
+  const end = cumulativeWeight * degreesPerPoint;
+  return { start, end, center: startAngle + (start + end) / 2, upperBound: cumulativeWeight };
+});
+wheel.style.background = 'conic-gradient(from ' + startAngle + 'deg,' +
+  sectors.map(({ start, end }, index) => colors[index] + ' ' + start + 'deg ' + end + 'deg').join(',') + ')';
 prizes.forEach((prize, index) => {
   const label = document.createElement('span');
   label.textContent = prize[2];
-  label.style.transform = 'rotate(' + (index * step) + 'deg)';
+  label.style.transform = 'rotate(' + sectors[index].center + 'deg)';
   wheel.append(label);
 });
 const storageKey = 'katito-navidad-2026-v1';
@@ -95,20 +106,22 @@ function readEntry() {
 const previous = readEntry();
 if (previous) {
   wheel.style.transition = 'none';
-  wheel.style.transform = 'rotate(' + (-previous.index * step) + 'deg)';
+  wheel.style.transform = 'rotate(' + (-sectors[previous.index].center) + 'deg)';
   showPrize(previous, false);
 }
 spin.addEventListener('click', () => {
   spin.disabled = true;
   spin.textContent = 'Girando…';
   const values = crypto.getRandomValues(new Uint8Array(6));
-  while (values[0] >= 252) crypto.getRandomValues(values);
+  const cutoff = Math.floor(256 / totalWeight) * totalWeight;
+  while (values[0] >= cutoff) crypto.getRandomValues(values);
+  const ticket = values[0] % totalWeight;
   const entry = {
-    index: values[0] % prizes.length,
+    index: sectors.findIndex(sector => ticket < sector.upperBound),
     code: 'KAT-' + Array.from(values.slice(1), value => value.toString(16).padStart(2, '0')).join('').toUpperCase()
   };
   try { localStorage.setItem(storageKey, JSON.stringify(entry)); } catch {}
-  wheel.style.transform = 'rotate(' + (1800 - entry.index * step) + 'deg)';
+  wheel.style.transform = 'rotate(' + (1800 - sectors[entry.index].center) + 'deg)';
   const wait = matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 3450;
   setTimeout(() => showPrize(entry, true), wait);
 });
