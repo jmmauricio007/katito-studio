@@ -49,6 +49,18 @@ small{display:block;margin:1rem 0;color:#5f493e}
 #spin:active:not(:disabled){transform:translateY(3px);box-shadow:inset 0 0 0 3px #f2d5983b,0 2px 0 #591226}
 #spin:disabled{opacity:.8}
 @media(prefers-reduced-motion:reduce){#spin{transition:none}}
+.promo-dialog{box-sizing:border-box;width:min(92vw,440px);max-height:90vh;overflow:auto;margin:auto;padding:clamp(22px,6vw,36px);border:1px solid #dfbb84;border-radius:24px;background:#fff6ef;color:#2d211c;box-shadow:0 22px 80px #39202155;text-align:left}
+.promo-dialog::backdrop{background:#23111bb0}
+.promo-dialog h2{margin:.4rem 34px .5rem 0;font:700 clamp(1.8rem,7vw,2.6rem)/1 Georgia,serif;color:#762e46}
+.promo-close{position:absolute;right:12px;top:12px;padding:0;width:40px;height:40px;border:0;border-radius:50%;background:#f4e1e4;color:#762e46;font-size:1.45rem;cursor:pointer}
+.promo-field{display:block;font-weight:700;margin-top:1rem}
+.promo-field input{display:block;box-sizing:border-box;width:100%;margin-top:.35rem;padding:.75rem;border:1px solid #aa747e;border-radius:10px;background:white;color:#2d211c;font:inherit}
+.promo-note,.promo-opt{font-size:.88rem;line-height:1.4}
+.promo-opt{display:flex;align-items:flex-start;gap:.5rem;margin:.7rem 0 1rem}
+.promo-opt input{margin:.2rem 0 0;accent-color:#84354d}
+.promo-submit,.promo-trigger{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:.7rem 1.4rem;border:1px solid #deb779;border-radius:999px;background:#84354d;color:#fff;font:700 1rem system-ui,sans-serif;text-decoration:none;cursor:pointer}
+.promo-submit{width:100%}
+.promo-trigger{font-size:1.1rem}
 </style>
 </head>
 <body>
@@ -70,6 +82,17 @@ small{display:block;margin:1rem 0;color:#5f493e}
 <small>Un premio por persona. Katito Studio confirma el beneficio y la disponibilidad por WhatsApp. Frente al Parque Cuscatlán.</small>
 <noscript>Activa JavaScript para girar la ruleta.</noscript>
 </main>
+<dialog class="promo-dialog" id="promo-dialog" aria-labelledby="promo-title">
+  <button class="promo-close" type="button" aria-label="Cerrar">×</button>
+  <h2 id="promo-title">🎄 Ruleta navideña</h2>
+  <p>Gana un beneficio para tu próxima cita en Katito Studio.</p>
+  <form id="promo-form">
+    <label class="promo-field">Correo electrónico<input type="email" name="email" autocomplete="email" maxlength="254" placeholder="tu@correo.com" required></label>
+<p class="promo-note">Tu correo se incluye cuando envías el reclamo por WhatsApp.</p>
+<label class="promo-opt"><input type="checkbox" name="updates"> Quiero recibir novedades y promociones por correo (opcional).</label>
+    <button class="promo-submit" type="submit">Girar y ganar</button>
+  </form>
+</dialog>
 <script>
 const prizes = [
   ['Glow Extra', 'Hidratación adicional en tu tratamiento.', 'Glow'],
@@ -101,6 +124,12 @@ prizes.forEach((prize, index) => {
   label.style.transform = 'rotate(' + prizeAngles[index] + 'deg)';
   wheel.append(label);
 });
+const promoDialog = document.querySelector('#promo-dialog');
+const promoForm = document.querySelector('#promo-form');
+let contact;
+try { contact = JSON.parse(sessionStorage.getItem('katito-wheel-contact-v1')); } catch {}
+promoForm.elements.email.value = contact?.email || '';
+promoForm.elements.updates.checked = contact?.updates === true;
 const storageKey = 'katito-navidad-2026-v1';
 function showPrize(entry, focus) {
   const [title, description] = prizes[entry.index];
@@ -109,7 +138,11 @@ function showPrize(entry, focus) {
   document.querySelector('#description').textContent = description;
   document.querySelector('#card').src = 'data:image/webp;base64,' + cards[entry.index];
   document.querySelector('#code').textContent = 'Código: ' + entry.code;
-  const message = '¡Hola, Katito Studio! Gané ' + title + ' en la ruleta navideña. Mi código es ' + entry.code + '. ¿Me ayudan a reservar una cita?';
+  let message = '¡Hola, Katito Studio! Gané ' + title + ' en la ruleta navideña. Mi código es ' + entry.code + '. ¿Me ayudan a reservar una cita?';
+  if (contact?.email) {
+    message += '\nCorreo: ' + contact.email;
+    if (contact.updates) message += '\nAcepto recibir novedades y promociones por correo.';
+  }
   document.querySelector('#claim').href = 'https://wa.me/50370138750?text=' + encodeURIComponent(message);
   spin.hidden = true;
   replay.hidden = false;
@@ -182,7 +215,20 @@ if (entry) {
   showPrize(entry, false);
 }
 replay.addEventListener('click', () => playSpin(entry));
+promoDialog.querySelector('.promo-close').addEventListener('click', () => promoDialog.close());
+promoForm.addEventListener('submit', event => {
+  event.preventDefault();
+  contact = {email:promoForm.elements.email.value.trim(),updates:promoForm.elements.updates.checked};
+  try { sessionStorage.setItem('katito-wheel-contact-v1', JSON.stringify(contact)); } catch {}
+  promoDialog.close();
+  spin.click();
+});
 spin.addEventListener('click', () => {
+  if (entry) return;
+  if (!promoForm.elements.email.validity.valid) {
+    promoDialog.showModal();
+    return;
+  }
   spin.disabled = true;
   spin.textContent = 'Girando…';
   const values = crypto.getRandomValues(new Uint8Array(6));

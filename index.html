@@ -110,6 +110,18 @@
     ]
   }
   </script>
+<style>.promo-dialog{box-sizing:border-box;width:min(92vw,440px);max-height:90vh;overflow:auto;margin:auto;padding:clamp(22px,6vw,36px);border:1px solid #dfbb84;border-radius:24px;background:#fff6ef;color:#2d211c;box-shadow:0 22px 80px #39202155;text-align:left}
+.promo-dialog::backdrop{background:#23111bb0}
+.promo-dialog h2{margin:.4rem 34px .5rem 0;font:700 clamp(1.8rem,7vw,2.6rem)/1 Georgia,serif;color:#762e46}
+.promo-close{position:absolute;right:12px;top:12px;padding:0;width:40px;height:40px;border:0;border-radius:50%;background:#f4e1e4;color:#762e46;font-size:1.45rem;cursor:pointer}
+.promo-field{display:block;font-weight:700;margin-top:1rem}
+.promo-field input{display:block;box-sizing:border-box;width:100%;margin-top:.35rem;padding:.75rem;border:1px solid #aa747e;border-radius:10px;background:white;color:#2d211c;font:inherit}
+.promo-note,.promo-opt{font-size:.88rem;line-height:1.4}
+.promo-opt{display:flex;align-items:flex-start;gap:.5rem;margin:.7rem 0 1rem}
+.promo-opt input{margin:.2rem 0 0;accent-color:#84354d}
+.promo-submit,.promo-trigger{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:.7rem 1.4rem;border:1px solid #deb779;border-radius:999px;background:#84354d;color:#fff;font:700 1rem system-ui,sans-serif;text-decoration:none;cursor:pointer}
+.promo-submit{width:100%}
+.promo-trigger{font-size:1.1rem}</style>
 </head>
 <body>
   <header class="site-header">
@@ -134,7 +146,7 @@
         <div class="hero-actions">
           <a class="button button-primary" href="#reservar">Reservar mi cita</a>
           <a class="button button-ghost" href="#servicios">Ver servicios</a>
-          <a class="button button-ghost" href="/ruleta">Ruleta navideña</a>
+          <a class="promo-trigger" id="promo-trigger" href="/ruleta">Ruleta navideña</a>
         </div>
         <div class="hero-facts" aria-label="Información rápida">
           <span><b>2</b> especialistas</span>
@@ -277,5 +289,40 @@
   <footer><span>© <span id="year"></span> Katito Studio</span><a href="#novedades">Novedades y promociones</a><span>San Salvador · Unisex</span></footer>
   <a class="whatsapp-float" href="https://wa.me/50370138750" target="_blank" rel="noopener" aria-label="Contactar por WhatsApp">WA</a>
   <script src="script.js"></script>
+<dialog class="promo-dialog" id="promo-dialog" aria-labelledby="promo-title">
+  <button class="promo-close" type="button" aria-label="Cerrar">×</button>
+  <h2 id="promo-title">🎄 Ruleta navideña</h2>
+  <p>Gana un beneficio para tu próxima cita en Katito Studio.</p>
+  <form id="promo-form">
+    <label class="promo-field">Correo electrónico<input type="email" name="email" autocomplete="email" maxlength="254" placeholder="tu@correo.com" required></label>
+<p class="promo-note">Tu correo se incluye cuando envías el reclamo por WhatsApp.</p>
+<label class="promo-opt"><input type="checkbox" name="updates"> Quiero recibir novedades y promociones por correo (opcional).</label>
+    <button class="promo-submit" type="submit">Ir a la ruleta</button>
+  </form>
+</dialog>
+<script>
+  const promoDialog = document.querySelector('#promo-dialog');
+  const promoTrigger = document.querySelector('#promo-trigger');
+  if (typeof promoDialog.showModal === 'function') {
+    promoTrigger.addEventListener('click', event => {
+      event.preventDefault();
+      promoDialog.showModal();
+    });
+    promoDialog.querySelector('.promo-close').addEventListener('click', () => promoDialog.close());
+    promoDialog.addEventListener('close', () => promoTrigger.focus({preventScroll:true}));
+    document.querySelector('#promo-form').addEventListener('submit', event => {
+      event.preventDefault();
+      const form = event.currentTarget;
+      try { sessionStorage.setItem('katito-wheel-contact-v1', JSON.stringify({email:form.elements.email.value.trim(),updates:form.elements.updates.checked})); } catch {}
+      location.assign('/ruleta');
+    });
+    try {
+      if (!sessionStorage.getItem('katito-wheel-popup-shown')) {
+        sessionStorage.setItem('katito-wheel-popup-shown', '1');
+        setTimeout(() => { if (!promoDialog.open && document.activeElement === document.body && !location.hash) promoDialog.showModal(); }, 1800);
+      }
+    } catch {}
+  }
+</script>
 </body>
 </html>
