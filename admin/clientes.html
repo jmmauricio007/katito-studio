@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,nofollow,noarchive"><title>Ficha de Cliente | Katito Studio</title>
+<style>
+:root{font-family:Georgia,'Times New Roman',serif;color:#39242c;background:#fff7f6}*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 30% 10%,#fffdfb 5%,transparent 45%),repeating-linear-gradient(130deg,#fff8f6 0,#fff8f6 110px,#f9efed 112px,#fffdfa 116px,#fff8f6 225px);min-height:100vh}button,input,textarea,select{font:inherit}button{cursor:pointer}.shell{max-width:1080px;margin:auto;padding:25px 18px 55px}.sheet{background:#fffcf9ee;border:1px solid #d8b886;border-radius:18px;box-shadow:0 18px 60px #9b63772b;padding:clamp(15px,3vw,35px)}.top{display:flex;justify-content:space-between;gap:15px;align-items:center;border-bottom:2px solid #d4b077;padding-bottom:20px;margin-bottom:25px}.brand{font-size:clamp(37px,6vw,70px);line-height:1;color:#1d1617;letter-spacing:-3px}.brand small{font-family:Arial,sans-serif;display:block;text-align:center;font-size:13px;letter-spacing:7px;margin-top:5px}.top h1{font-style:italic;font-size:clamp(23px,4vw,43px);font-weight:normal;margin:0}.top p{font-style:italic;text-align:right;margin:8px 0;color:#915468}.heart{color:#e15a90}.bar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:18px}.toolbar{display:flex;gap:8px;flex-wrap:wrap}.btn{padding:10px 16px;border:1px solid #c994a6;border-radius:25px;background:#f8d7e3;color:#512c3a;font:700 14px Arial,sans-serif}.btn.primary{background:#9b355a;color:white;border-color:#9b355a}.btn.neutral{background:#fff}.btn.danger{background:#fff;color:#9c3248;border-color:#ebc1ca}.section{border:1px solid #cfaf78;border-radius:18px;padding:24px 16px 15px;position:relative;margin:30px 0 23px}.section h2{position:absolute;top:-19px;left:12px;background:linear-gradient(90deg,#f7d2e0,#f5a8c5);border-radius:26px;padding:6px 22px;font-size:clamp(18px,2.4vw,24px);margin:0;font-weight:600;color:#291720;box-shadow:0 2px 1px #cf9ab0}.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}.field{display:block;font-size:15px}.field span{display:block;margin-bottom:5px;font-weight:600}.field input,.field textarea,.field select,.search{width:100%;border:1px solid #e1b7c3;background:#fff;border-radius:8px;padding:10px;color:#39242c;outline-color:#d55c90}.field textarea{min-height:72px;resize:vertical}.wide{grid-column:1/-1}.tableWrap{overflow:auto}table{width:100%;border-collapse:collapse;min-width:620px;font-size:14px}th{background:#f9d3e0}td,th{border:1px solid #c48aa0;padding:8px}td input{width:100%;border:0;background:transparent;padding:7px;min-width:80px}th:last-child,td:last-child{width:38px}td button{border:0;background:transparent;color:#a4274e;font-size:20px}label.check{display:inline-flex;gap:8px;align-items:center;margin:6px 18px 5px 0}.check input{accent-color:#c45d85}.sub{font:14px Arial,sans-serif;color:#805b68}.search{max-width:350px}.clientlist{display:grid;gap:8px;max-height:280px;overflow:auto;margin-top:10px}.client{border:1px solid #e4c7d1;border-radius:10px;background:white;text-align:left;padding:12px}.client:hover{background:#fff2f6}.pill{display:inline-block;background:#f9d7e5;border-radius:20px;padding:5px 12px;font:12px Arial,sans-serif;color:#8a3554}.footer{text-align:center;color:#8a5060;font-size:14px;padding:20px 0}.login{max-width:470px;margin:7vh auto}.login h2{font-size:29px}.hidden{display:none!important}.message{font:14px Arial,sans-serif;color:#a0294b}.ok{color:#246d43}button:disabled{opacity:.55;cursor:wait}@media(max-width:680px){.fields{grid-template-columns:1fr}.top{align-items:flex-start}.brand{letter-spacing:-2px}.top h1{font-size:27px}.top p{font-size:13px}.section{margin-top:34px}.sheet{padding:16px}.top{flex-direction:column}.top p{text-align:left}}
+</style></head><body><main class="shell">
+<section id="login" class="sheet login"><div class="brand">Katito <span class="heart">♥</span><small>STUDIO</small></div><h2>Acceso privado · Fichas de cliente</h2><p class="sub">Solo para la propietaria de Katito Studio.</p><form id="loginForm"><label class="field"><span>Contraseña de propietaria</span><input id="password" type="password" autocomplete="current-password" required></label><br><button class="btn primary" type="submit">Entrar a las fichas</button><p id="loginMsg" class="message"></p></form></section>
+<section id="app" class="sheet hidden"><header class="top"><div><div class="brand">Katito <span class="heart">♥</span><small>STUDIO</small></div><div class="sub">PESTAÑAS · FACIAL · BELLEZA PREMIUM</div></div><div><h1>Ficha de Cliente ♡</h1><p>Tu belleza, nuestro cuidado</p></div></header>
+<div class="bar"><div class="toolbar"><button class="btn neutral" id="newBtn" type="button">＋ Nueva ficha</button><button class="btn primary" id="saveBtn" type="button">Guardar ficha</button><button class="btn danger" id="deleteBtn" type="button">Eliminar</button></div><button class="btn neutral" id="logoutBtn" type="button">Salir</button></div>
+<p id="msg" role="status" class="message"></p>
+<section class="section"><h2>♡ Buscar clientas</h2><label class="field"><span>Buscar por nombre, teléfono o correo</span><input class="search" type="search" id="search" placeholder="Escribe para buscar..."></label><div id="clientList" class="clientlist"></div><p class="sub" id="count"></p></section>
+<form id="clientForm" onsubmit="return false">
+<section class="section"><h2>♡ Datos Personales</h2><div class="fields">
+<label class="field wide"><span>Nombre completo</span><input name="nombre" required maxlength="150"></label>
+<label class="field"><span>Teléfono / WhatsApp</span><input name="telefono" type="tel"></label>
+<label class="field"><span>Código de cliente</span><input id="codigo" readonly placeholder="Automático"></label>
+<label class="field"><span>Fecha de nacimiento</span><input name="nacimiento" type="date"></label>
+<label class="field"><span>Fecha de registro</span><input name="registro" type="date"></label>
+<label class="field wide"><span>Correo electrónico</span><input name="email" type="email"></label>
+<label class="field wide"><span>Redes sociales</span><input name="redes"></label></div></section>
+<section class="section"><h2>♡ Historial de Servicios</h2><p class="sub">Cada fila registra un servicio comprado. Puedes agregar tantos como necesites.</p><div class="tableWrap"><table><thead><tr><th>Fecha</th><th>Servicio realizado</th><th>Productos utilizados</th><th>Precio $</th><th>Próxima cita</th><th></th></tr></thead><tbody id="services"></tbody></table></div><p><button class="btn neutral" type="button" id="addService">＋ Agregar servicio</button></p></section>
+<section class="section"><h2>♡ Seguimiento</h2><div class="fields"><label class="field"><span>Última cita</span><input type="date" name="ultima"></label><label class="field"><span>Próxima cita recomendada</span><input type="date" name="proxima"></label></div></section>
+<section class="section"><h2>♡ Tipo de Piel</h2><div class="fields"><label class="field"><span>Tipo de piel</span><select name="piel"><option value="">Seleccionar...</option><option>Normal</option><option>Mixta</option><option>Grasa</option><option>Sensible</option><option>Seca</option><option>Otra</option></select></label></div></section>
+<section class="section"><h2>♡ Observaciones</h2><div class="fields"><label class="field"><span>Alergias</span><textarea name="alergias"></textarea></label><label class="field"><span>Reacciones anteriores</span><textarea name="reacciones"></textarea></label><label class="field"><span>Necesidades especiales</span><textarea name="necesidades"></textarea></label><label class="field"><span>Notas</span><textarea name="notas"></textarea></label></div></section>
+<section class="section"><h2>♡ Recomendaciones</h2><div class="fields"><label class="field"><span>Cuidados en casa</span><textarea name="cuidados"></textarea></label><label class="field"><span>Productos sugeridos</span><textarea name="productos"></textarea></label><label class="field wide"><span>Evitar</span><textarea name="evitar"></textarea></label></div><h3>Próximos servicios que podemos ofrecer</h3><div class="tableWrap"><table><thead><tr><th>Servicio sugerido</th><th>Fecha para contactar</th><th>Estado</th><th>Notas</th><th></th></tr></thead><tbody id="suggestions"></tbody></table></div><p><button type="button" class="btn neutral" id="addSuggestion">＋ Agregar recomendación</button></p></section>
+<section class="section"><h2>♡ Control de Visitas</h2><div class="fields"><label class="field"><span>Total de visitas (calculado)</span><input id="visits" readonly></label><label class="field"><span>Servicios más frecuentes</span><input name="frecuentes" placeholder="Pestañas, faciales, laminado..."></label></div></section>
+</form><div class="bar"><button class="btn primary" type="button" id="bottomSave">Guardar cambios</button><span class="pill">Ficha privada · Solo propietaria</span></div><footer class="footer">Gracias por confiar en Katito Studio ♡<br>www.katitostudio.com · @katito.studio</footer></section></main>
+<script>
+'use strict';
+const $=x=>document.getElementById(x),api='/api/clientes', form=$('clientForm');
+let records=[],active=null,dirty=false;
+const blank=()=>({nombre:'',registro:new Date().toISOString().slice(0,10),servicios:[],sugerencias:[]});
+function setStatus(msg,ok=false){$('msg').textContent=msg;$('msg').className='message'+(ok?' ok':'');}
+async function request(url,opts={}){
+ const res=await fetch(url,{credentials:'same-origin',headers:{'Content-Type':'application/json'},cache:'no-store',...opts});
+ const data=await res.json().catch(()=>({error:'Respuesta inesperada'}));if(!res.ok)throw Error(data.error||'Error de conexión');return data;
+}
+function esc(s){return String(s??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');}
+function row(type,d={}){
+ let fields=type==='services'?['fecha','servicio','productos','precio','proxima']:['servicio','fecha','estado','nota'];
+ let tr=document.createElement('tr');tr.innerHTML=fields.map(k=>'<td><input data-key="'+k+'" type="'+(k==='fecha'||k==='proxima'?'date':k==='precio'?'number':'text')+'" '+(k==='precio'?'step="0.01" min="0" ':'')+'value="'+esc(d[k]||'')+'"></td>').join('')+'<td><button type="button" aria-label="Quitar fila">×</button></td>';
+ tr.querySelector('button').onclick=()=>{tr.remove();dirty=true;updateVisits()};tr.querySelectorAll('input').forEach(x=>x.addEventListener('input',()=>{dirty=true;updateVisits()}));$(type).append(tr);
+}
+function rows(type){return [...$(type).querySelectorAll('tr')].map(tr=>Object.fromEntries([...tr.querySelectorAll('input')].map(i=>[i.dataset.key,i.value]))).filter(r=>Object.values(r).some(x=>x!==''));}
+function updateVisits(){$('visits').value=rows('services').filter(x=>x.fecha&&x.servicio).length}
+function renderClient(d){
+ active=d.id||null;form.reset();for(const field of form.elements){if(field.name&&typeof d[field.name]==='string')field.value=d[field.name];}
+ $('codigo').value=d.id?d.id.slice(0,8).toUpperCase():'Se asigna al guardar';
+ $('services').replaceChildren();$('suggestions').replaceChildren();
+ (d.servicios||[]).forEach(x=>row('services',x));(d.sugerencias||[]).forEach(x=>row('suggestions',x));
+ updateVisits();dirty=false;setStatus(d.id?'Ficha cargada: '+d.nombre:'Nueva ficha lista.');$('deleteBtn').disabled=!d.id;
+}
+function collect(){const d={id:active};for(const field of form.elements)if(field.name)d[field.name]=field.value;d.servicios=rows('services');d.sugerencias=rows('suggestions');return d;}
+function drawList(){
+ const search=$('search').value.toLocaleLowerCase('es');const filtered=records.filter(d=>(d.nombre+' '+d.telefono+' '+d.email).toLocaleLowerCase('es').includes(search));
+ $('clientList').replaceChildren();
+ for(const d of filtered){const btn=document.createElement('button');btn.type='button';btn.className='client';btn.textContent=d.nombre+'  ·  '+(d.telefono||'Sin teléfono')+'  ·  '+(d.servicios?.length||0)+' servicios';btn.onclick=()=>{if(dirty&&!confirm('Hay cambios sin guardar. ¿Continuar?'))return;renderClient(d)};$('clientList').append(btn)}
+ $('count').textContent=filtered.length+' clientas encontradas';
+}
+async function refresh(){const data=await request(api);records=data.clients||[];drawList();}
+async function save(){
+ const d=collect();if(!d.nombre.trim()){setStatus('Ingresa un nombre.');return;}
+ $('saveBtn').disabled=$('bottomSave').disabled=true;try{const data=await request(api,{method:'POST',body:JSON.stringify(d)});await refresh();renderClient(data.client);setStatus('Ficha guardada correctamente.',true);}catch(e){setStatus(e.message)}finally{$('saveBtn').disabled=$('bottomSave').disabled=false}
+}
+$('loginForm').onsubmit=async e=>{e.preventDefault();$('loginMsg').textContent='';try{await request(api+'?action=login',{method:'POST',body:JSON.stringify({password:$('password').value})});$('password').value='';await refresh();$('login').classList.add('hidden');$('app').classList.remove('hidden');renderClient(blank());}catch(err){$('loginMsg').textContent=err.message}};
+$('newBtn').onclick=()=>{if(dirty&&!confirm('Descartar cambios sin guardar?'))return;renderClient(blank())};
+$('saveBtn').onclick=$('bottomSave').onclick=save;
+$('deleteBtn').onclick=async()=>{if(!active||!confirm('¿Eliminar permanentemente esta ficha de cliente?'))return;try{await request(api+'?id='+encodeURIComponent(active),{method:'DELETE'});await refresh();renderClient(blank());setStatus('Ficha eliminada.',true)}catch(e){setStatus(e.message)}};
+$('logoutBtn').onclick=async()=>{await request(api+'?action=logout',{method:'POST'}).catch(()=>{});$('app').classList.add('hidden');$('login').classList.remove('hidden');records=[]};
+$('addService').onclick=()=>{row('services');dirty=true};
+$('addSuggestion').onclick=()=>{row('suggestions');dirty=true};
+$('search').oninput=drawList;form.addEventListener('input',()=>dirty=true);
+refresh().then(()=>{$('login').classList.add('hidden');$('app').classList.remove('hidden');renderClient(blank())}).catch(()=>{});
+</script></body></html>
